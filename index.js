@@ -25,7 +25,7 @@ let cargo_toml_path;
 try {
   cargo_toml_path = core.getInput("cargo-toml");
 } catch (error) {
-  let message = `Failed get input 'cargo-toml': ${error.message}`;
+  let message = `Failed to get input 'cargo-toml': ${error.message}`;
   core.setFailed(message);
   throw new Error(message, { cause: error });
 }
