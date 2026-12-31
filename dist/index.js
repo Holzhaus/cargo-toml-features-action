@@ -20489,44 +20489,47 @@ var features = [
   ])
 ].filter((feature) => feature != "default");
 setOutput("features", JSON.stringify(features));
-var combinations = function* (pool, r) {
-  let n = pool.length;
-  if (r > n) {
-    return;
+var exclude;
+try {
+  exclude = JSON.parse(getInput("exclude") || "[]");
+  const is_valid = Array.isArray(exclude) && exclude.every(
+    (group) => Array.isArray(group) && group.length > 0 && group.every((feature) => typeof feature === "string")
+  );
+  if (!is_valid) {
+    throw new Error("expected a JSON array of non-empty arrays of strings");
   }
-  let indices = [...Array(r).keys()];
-  yield indices.map((i) => pool[i]);
-  while (true) {
-    let i = -1;
-    for (let k = r - 1; k >= 0; k--) {
-      if (indices[k] != k + n - r) {
-        i = k;
-        break;
-      }
-    }
-    if (i < 0) {
-      return;
-    }
-    indices[i] += 1;
-    for (let j = i + 1; j < r; j++) {
-      indices[j] = indices[j - 1] + 1;
-    }
-    yield indices.map((i2) => pool[i2]);
+} catch (error2) {
+  let message = `Failed to parse input 'exclude': ${error2.message}`;
+  setFailed(message);
+  throw new Error(message, { cause: error2 });
+}
+for (const feature of new Set(exclude.flat())) {
+  if (!features.includes(feature)) {
+    warning(`Input 'exclude' contains unknown feature '${feature}'.`);
   }
-};
-var combinations_all_lengths = function* (pool) {
-  for (let i = 0; i <= pool.length; i++) {
-    yield* combinations(pool, i);
+}
+var is_excluded = (combination) => exclude.some(
+  (group) => group.every((feature) => combination.includes(feature))
+);
+var combinations = function* (pool) {
+  let current = [[]];
+  while (current.length > 0) {
+    yield* current;
+    current = current.flatMap(
+      (combination) => pool.slice(pool.indexOf(combination.at(-1)) + 1).map((feature) => [...combination, feature]).filter((extended) => !is_excluded(extended))
+    );
   }
 };
 var MAX_MATRIX_JOBS = 256;
-var combination_count = 2 ** features.length;
-if (combination_count > MAX_MATRIX_JOBS) {
-  warning(
-    `${features.length} features result in ${combination_count} combinations, but GitHub allows at most ${MAX_MATRIX_JOBS} jobs per matrix.`
-  );
+var feature_combinations = [];
+for (const combination of combinations(features)) {
+  feature_combinations.push(combination);
+  if (feature_combinations.length === MAX_MATRIX_JOBS + 1) {
+    warning(
+      `There are more than ${MAX_MATRIX_JOBS} feature combinations, but GitHub allows at most ${MAX_MATRIX_JOBS} jobs per matrix. Use the 'exclude' input to reduce the number of combinations.`
+    );
+  }
 }
-var feature_combinations = Array.from(combinations_all_lengths(features));
 setOutput("feature-combinations", JSON.stringify(feature_combinations));
 /*! Bundled license information:
 

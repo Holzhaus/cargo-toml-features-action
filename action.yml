@@ -10,11 +10,16 @@ inputs:
         description: Also include the implicit features of optional dependencies
         required: false
         default: 'false'
+    exclude:
+        description: >-
+            A JSON array of feature arrays. Combinations that contain all features of at least one of them are excluded.
+        required: false
+        default: '[]'
 outputs:
     features:
         description: A JSON array for features found in `Cargo.toml`.
     feature-combinations:
-        description: A JSON array of all possible feature combinations in `Cargo.toml`.
+        description: A JSON array of all feature combinations in `Cargo.toml` that are not excluded.
 runs:
     using: node24
     main: dist/index.js
