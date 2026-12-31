@@ -1,0 +1,77 @@
+---
+name: Test
+on:
+    pull_request:
+    push:
+        branches:
+            - main
+permissions:
+    contents: read
+
+jobs:
+    outputs:
+        name: Outputs (${{ matrix.name }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: no features
+                      cargo-toml: tests/no-features.toml
+                      features: '[]'
+                      feature-combinations: '[[]]'
+                    - name: features
+                      cargo-toml: tests/features.toml
+                      features: '["foo","bar","baz"]'
+                      feature-combinations: >-
+                          [[],["foo"],["bar"],["baz"],["foo","bar"],["foo","baz"],["bar","baz"],["foo","bar","baz"]]
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v7
+            - name: Run action
+              id: action
+              uses: ./
+              with:
+                  cargo-toml: ${{ matrix.cargo-toml }}
+            - name: Compare outputs
+              env:
+                  ACTUAL_FEATURES: ${{ steps.action.outputs.features }}
+                  ACTUAL_COMBINATIONS: ${{ steps.action.outputs.feature-combinations }}
+                  EXPECTED_FEATURES: ${{ matrix.features }}
+                  EXPECTED_COMBINATIONS: ${{ matrix.feature-combinations }}
+              run: |
+                  diff <(echo "$EXPECTED_FEATURES") <(echo "$ACTUAL_FEATURES")
+                  diff <(echo "$EXPECTED_COMBINATIONS") <(echo "$ACTUAL_COMBINATIONS")
+
+    default-input:
+        name: Default input
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v7
+            - name: Create Cargo.toml
+              run: cp tests/features.toml Cargo.toml
+            - name: Run action
+              id: action
+              uses: ./
+            - name: Compare output
+              env:
+                  ACTUAL_FEATURES: ${{ steps.action.outputs.features }}
+              run: diff <(echo '["foo","bar","baz"]') <(echo "$ACTUAL_FEATURES")
+
+    missing-file:
+        name: Missing file
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v7
+            - name: Run action
+              id: action
+              continue-on-error: true
+              uses: ./
+              with:
+                  cargo-toml: tests/does-not-exist.toml
+            - name: Check that the action failed
+              env:
+                  OUTCOME: ${{ steps.action.outcome }}
+              run: test "$OUTCOME" = failure
