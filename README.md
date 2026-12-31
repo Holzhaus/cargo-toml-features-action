@@ -22,7 +22,7 @@ jobs:
               uses: actions/checkout@v7
             - name: Determine Cargo Features
               id: cargo-toml-features
-              uses: Holzhaus/cargo-toml-features-action@v0
+              uses: Holzhaus/cargo-toml-features-action@v1
 
     build:
         needs: cargo-toml-features
@@ -59,7 +59,7 @@ Use `exclude` to skip combinations that are not supported or not worth testing. 
 ```yaml
 - name: Determine Cargo Features
   id: cargo-toml-features
-  uses: Holzhaus/cargo-toml-features-action@v0
+  uses: Holzhaus/cargo-toml-features-action@v1
   with:
       exclude: '[["foo"], ["bar", "baz"]]'
 ```
