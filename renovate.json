@@ -41,6 +41,13 @@
       "automergeStrategy": "squash"
     },
     {
+      "description": "CI uses the Node.js version that action.yml runs on, so both have to be changed together by hand",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Update the ESLint hook and its dependencies together",
       "matchManagers": ["pre-commit"],
       "matchPackageNames": ["pre-commit/mirrors-eslint", "eslint", "@eslint/js", "globals"],
