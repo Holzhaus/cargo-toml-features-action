@@ -37,9 +37,9 @@ repos:
       hooks:
           - id: eslint
             additional_dependencies:
-                - eslint@^9.14.0
-                - globals
-                - '@eslint/js'
+                - eslint@^10.17.0
+                - globals@^17.15.1
+                - '@eslint/js@^10.0.1'
     - repo: https://github.com/pre-commit/mirrors-prettier
       rev: f12edd9c7be1c20cfa42420fd0e6df71e42b51ea  # frozen: v4.0.0-alpha.8
       hooks:
