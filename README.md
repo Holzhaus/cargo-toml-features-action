@@ -68,3 +68,5 @@ GitHub runs the bundled code in `dist`, not `index.js`. After changing the code 
 npm ci
 npm run build
 ```
+
+For Renovate pull requests, a workflow does this automatically.

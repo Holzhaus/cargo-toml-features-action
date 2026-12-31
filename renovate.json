@@ -3,10 +3,11 @@
   "description": [
     "Commits follow Conventional Commits, which release-please relies on: updates of runtime dependencies are fix(deps) and cause a release, all others are chore(deps).",
     "minimumReleaseAge gives the ecosystem time to notice broken or malicious releases; registries without release dates are proposed without waiting instead of being held back forever.",
-    "GitHub runs the bundle in dist, which Renovate does not rebuild. CI fails if it is outdated, so lock file maintenance is disabled to avoid a failing pull request every week."
+    "The update-bundle workflow rebuilds dist on Renovate branches and commits it as github-actions[bot]. gitIgnoredAuthors makes Renovate keep updating and merging these branches."
   ],
   "extends": ["config:best-practices"],
   "semanticCommits": "enabled",
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
@@ -28,12 +29,16 @@
       "automerge": true
     },
     {
-      "description": "Runtime dependencies are shipped with the action. The bundle has to be rebuilt by hand before merging",
+      "description": "Runtime dependencies are shipped with the action, so they are released and not merged automatically",
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies"],
       "semanticCommitType": "fix",
-      "automerge": false,
-      "prBodyNotes": ["Run `npm ci && npm run build` on this branch and commit `dist` before merging."]
+      "automerge": false
+    },
+    {
+      "description": "Merge an update and its rebuilt bundle as a single commit",
+      "matchManagers": ["npm"],
+      "automergeStrategy": "squash"
     },
     {
       "description": "Update the ESLint hook and its dependencies together",
