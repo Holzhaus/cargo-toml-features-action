@@ -91,6 +91,28 @@ jobs:
                   OUTCOME: ${{ steps.action.outcome }}
               run: test "$OUTCOME" = failure
 
+    bundle:
+        name: Bundle is up to date
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - name: Set up Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: 24
+            - name: Install dependencies
+              run: npm ci
+            - name: Build bundle
+              run: npm run build
+            - name: Compare with committed bundle
+              run: |
+                  git add --all dist
+                  if ! git diff --cached --stat --exit-code; then
+                      echo "::error::dist is outdated, run 'npm ci && npm run build' and commit it"
+                      exit 1
+                  fi
+
     # Single status check for branch protection. It has to run even if other
     # jobs fail, because GitHub treats a skipped required check as passed.
     test-results:
@@ -100,6 +122,7 @@ jobs:
             - outputs
             - default-input
             - missing-file
+            - bundle
         runs-on: ubuntu-latest
         steps:
             - name: Check that all jobs passed

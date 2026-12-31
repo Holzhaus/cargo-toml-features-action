@@ -39,7 +39,7 @@ bower_components
 build/Release
 
 # Dependency directories
-#node_modules/
+node_modules/
 jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)
@@ -89,9 +89,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
-# Dependencies are committed, including their dist folders
-!node_modules/**/dist
+# dist is not ignored, because it contains the bundled action
 
 # Gatsby files
 .cache/

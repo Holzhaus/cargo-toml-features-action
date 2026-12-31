@@ -58,3 +58,13 @@ jobs:
 | ----------------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `features`              | A JSON array for features found in `Cargo.toml`.                   | `["feat-a", "feat-b"]`                               |
 | `feature-combinations`  | A JSON array of all possible feature combinations in `Cargo.toml`. | `[[], ["feat-a"], ["feat-b"], ["feat-a", "feat-b"]]` |
+
+
+## Development
+
+GitHub runs the bundled code in `dist`, not `index.js`. After changing the code or its dependencies, rebuild the bundle and commit it:
+
+```bash
+npm ci
+npm run build
+```
