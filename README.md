@@ -1,4 +1,4 @@
-# Cargo Features Actions
+# Cargo Features Action
 
 Determine feature combinations from `Cargo.toml`.
 
@@ -19,10 +19,10 @@ jobs:
             feature-combinations: ${{ steps.cargo-toml-features.outputs.feature-combinations }}
         steps:
             - name: Check out repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Determine Cargo Features
               id: cargo-toml-features
-              uses: Holzhaus/cargo-toml-features-action@daed80e52cba9fefe0f605b58e74d95b4056942e
+              uses: Holzhaus/cargo-toml-features-action@v0
 
     build:
         needs: cargo-toml-features
@@ -32,7 +32,7 @@ jobs:
                 features: ${{ fromJson(needs.cargo-toml-features.outputs.feature-combinations) }}
         steps:
             - name: Check out repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Print Rust version
               run: rustc -vV
             - name: Run tests
@@ -58,6 +58,8 @@ jobs:
 | ----------------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `features`              | A JSON array for features found in `Cargo.toml`.                   | `["feat-a", "feat-b"]`                               |
 | `feature-combinations`  | A JSON array of all possible feature combinations in `Cargo.toml`. | `[[], ["feat-a"], ["feat-b"], ["feat-a", "feat-b"]]` |
+
+The number of combinations doubles with every feature. GitHub allows at most 256 jobs per matrix, so `feature-combinations` can only be used as a matrix for up to 8 features. The action prints a warning if there are more.
 
 
 ## Development

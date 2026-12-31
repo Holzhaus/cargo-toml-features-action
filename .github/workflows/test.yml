@@ -91,6 +91,24 @@ jobs:
                   OUTCOME: ${{ steps.action.outcome }}
               run: test "$OUTCOME" = failure
 
+    invalid-toml:
+        name: Invalid TOML
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            # Not in `tests`, because the check-toml hook would reject it.
+            - name: Create invalid Cargo.toml
+              run: echo '[features' > Cargo.toml
+            - name: Run action
+              id: action
+              continue-on-error: true
+              uses: ./
+            - name: Check that the action failed
+              env:
+                  OUTCOME: ${{ steps.action.outcome }}
+              run: test "$OUTCOME" = failure
+
     bundle:
         name: Bundle is up to date
         runs-on: ubuntu-latest
@@ -122,6 +140,7 @@ jobs:
             - outputs
             - default-input
             - missing-file
+            - invalid-toml
             - bundle
         runs-on: ubuntu-latest
         steps:

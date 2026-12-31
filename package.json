@@ -1,10 +1,10 @@
 {
   "name": "cargo-features-action",
   "version": "0.1.1",
+  "private": true,
   "main": "dist/index.js",
   "scripts": {
-    "build": "node build.mjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node build.mjs"
   },
   "keywords": [
     "rust",
