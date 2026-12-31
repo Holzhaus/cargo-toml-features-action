@@ -36,6 +36,7 @@ repos:
       rev: 918ba831e73a40eaa71797a31018d05e1a04a772  # frozen: v10.17.0
       hooks:
           - id: eslint
+            language: node
             additional_dependencies:
                 - eslint@^10.17.0
                 - globals@^17.15.1
