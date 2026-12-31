@@ -56,4 +56,4 @@ jobs:
 | Name                    | Description                                                        | Example                                              |
 | ----------------------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `features`              | A JSON array for features found in `Cargo.toml`.                   | `["feat-a", "feat-b"]`                               |
-| `feature-combinationss` | A JSON array of all possible feature combinations in `Cargo.toml`. | `[[], ["feat-a"], ["feat-b"], ["feat-a", "feat-b"]]` |
+| `feature-combinations`  | A JSON array of all possible feature combinations in `Cargo.toml`. | `[[], ["feat-a"], ["feat-b"], ["feat-a", "feat-b"]]` |
