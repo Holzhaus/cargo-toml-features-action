@@ -1,0 +1,37 @@
+---
+name: Release
+on:
+    push:
+        branches:
+            - main
+concurrency:
+    group: release
+permissions:
+    contents: write
+    issues: write
+    pull-requests: write
+
+jobs:
+    release-please:
+        name: Release Please
+        runs-on: ubuntu-latest
+        steps:
+            - name: Create release pull request or release
+              id: release
+              uses: googleapis/release-please-action@v5
+            - name: Check out repository
+              if: ${{ steps.release.outputs.release_created }}
+              uses: actions/checkout@v7
+            - name: Move major and minor tags
+              if: ${{ steps.release.outputs.release_created }}
+              env:
+                  MAJOR: v${{ steps.release.outputs.major }}
+                  MINOR: v${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }}
+                  SHA: ${{ steps.release.outputs.sha }}
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  for tag in "$MAJOR" "$MINOR"; do
+                      git tag --force --annotate "$tag" --message "Release $tag" "$SHA"
+                      git push --force origin "refs/tags/$tag"
+                  done
