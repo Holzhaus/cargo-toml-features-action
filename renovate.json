@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Commits follow Conventional Commits, which release-please relies on: updates of runtime dependencies are fix(deps) and cause a release, all others are chore(deps).",
+    "minimumReleaseAge gives the ecosystem time to notice broken or malicious releases; registries without release dates are proposed without waiting instead of being held back forever.",
+    "node_modules is committed and Renovate does not update it, so changes to the lock file are never merged automatically."
+  ],
+  "extends": ["config:best-practices"],
+  "semanticCommits": "enabled",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": {
+    "enabled": false
+  },
+  "pre-commit": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Overrides the presets, which use other commit types for some dependencies",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Merge low-risk updates once CI passes",
+      "matchUpdateTypes": ["pin", "pinDigest", "digest", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Runtime dependencies are shipped with the action. node_modules has to be updated by hand before merging",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies"],
+      "semanticCommitType": "fix",
+      "automerge": false,
+      "prBodyNotes": ["Run `npm ci --omit=dev` on this branch and commit `node_modules` before merging."]
+    },
+    {
+      "description": "Update the ESLint hook and its dependencies together",
+      "matchManagers": ["pre-commit"],
+      "matchPackageNames": ["pre-commit/mirrors-eslint", "eslint", "@eslint/js", "globals"],
+      "groupName": "ESLint"
+    }
+  ]
+}
