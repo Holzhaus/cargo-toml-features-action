@@ -29,6 +29,11 @@ jobs:
                       features: '["foo","bar","baz"]'
                       feature-combinations: >-
                           [[],["foo"],["bar"],["baz"],["foo","bar"],["foo","baz"],["bar","baz"],["foo","bar","baz"]]
+                    - name: exclude
+                      cargo-toml: tests/features.toml
+                      exclude: '[["foo"],["bar","baz"]]'
+                      features: '["foo","bar","baz"]'
+                      feature-combinations: '[[],["bar"],["baz"]]'
                     - name: optional dependencies, implicit features off
                       cargo-toml: tests/optional-dependencies.toml
                       features: '["foo"]'
@@ -48,6 +53,7 @@ jobs:
               with:
                   cargo-toml: ${{ matrix.cargo-toml }}
                   implicit-features: ${{ matrix.implicit-features || false }}
+                  exclude: ${{ matrix.exclude || '[]' }}
             - name: Compare outputs
               env:
                   ACTUAL_FEATURES: ${{ steps.action.outputs.features }}
@@ -109,6 +115,24 @@ jobs:
                   OUTCOME: ${{ steps.action.outcome }}
               run: test "$OUTCOME" = failure
 
+    invalid-exclude:
+        name: Invalid exclude
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - name: Run action
+              id: action
+              continue-on-error: true
+              uses: ./
+              with:
+                  cargo-toml: tests/features.toml
+                  exclude: '["foo"]'
+            - name: Check that the action failed
+              env:
+                  OUTCOME: ${{ steps.action.outcome }}
+              run: test "$OUTCOME" = failure
+
     bundle:
         name: Bundle is up to date
         runs-on: ubuntu-latest
@@ -141,6 +165,7 @@ jobs:
             - default-input
             - missing-file
             - invalid-toml
+            - invalid-exclude
             - bundle
         runs-on: ubuntu-latest
         steps:
