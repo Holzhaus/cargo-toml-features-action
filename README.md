@@ -1,4 +1,4 @@
-# Cargo Features Actions
+# Cargo Features Action
 
 Determine feature combinations from `Cargo.toml`.
 
@@ -19,10 +19,10 @@ jobs:
             feature-combinations: ${{ steps.cargo-toml-features.outputs.feature-combinations }}
         steps:
             - name: Check out repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Determine Cargo Features
               id: cargo-toml-features
-              uses: Holzhaus/cargo-toml-features-action@daed80e52cba9fefe0f605b58e74d95b4056942e
+              uses: Holzhaus/cargo-toml-features-action@v0
 
     build:
         needs: cargo-toml-features
@@ -32,7 +32,7 @@ jobs:
                 features: ${{ fromJson(needs.cargo-toml-features.outputs.feature-combinations) }}
         steps:
             - name: Check out repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Print Rust version
               run: rustc -vV
             - name: Run tests
