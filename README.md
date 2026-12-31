@@ -64,6 +64,16 @@ Use `exclude` to skip combinations that are not supported or not worth testing. 
       exclude: '[["foo"], ["bar", "baz"]]'
 ```
 
+The value has to be a string that contains JSON, because GitHub does not support lists as action inputs. Longer lists are easier to read as a YAML block:
+
+```yaml
+exclude: |
+    [
+      ["foo"],
+      ["bar", "baz"]
+    ]
+```
+
 Only the listed features of a combination are considered, not those that they enable in `Cargo.toml`. The `features` output is not affected.
 
 
