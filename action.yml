@@ -12,5 +12,5 @@ outputs:
     feature-combinations:
         description: A JSON array of all possible feature combinations in `Cargo.toml`.
 runs:
-    using: node20
+    using: node24
     main: index.js
