@@ -6,6 +6,10 @@ inputs:
         description: Path of `Cargo.toml` file
         required: false
         default: Cargo.toml
+    implicit-features:
+        description: Also include the implicit features of optional dependencies
+        required: false
+        default: 'false'
 outputs:
     features:
         description: A JSON array for features found in `Cargo.toml`.
