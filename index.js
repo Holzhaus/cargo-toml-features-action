@@ -111,5 +111,14 @@ const combinations_all_lengths = function* (pool) {
   }
 };
 
+// GitHub rejects workflows with a matrix that generates more jobs than this.
+const MAX_MATRIX_JOBS = 256;
+const combination_count = 2 ** features.length;
+if (combination_count > MAX_MATRIX_JOBS) {
+  core.warning(
+    `${features.length} features result in ${combination_count} combinations, but GitHub allows at most ${MAX_MATRIX_JOBS} jobs per matrix.`,
+  );
+}
+
 let feature_combinations = Array.from(combinations_all_lengths(features));
 core.setOutput("feature-combinations", JSON.stringify(feature_combinations));

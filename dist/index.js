@@ -19688,6 +19688,9 @@ function setFailed(message) {
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function warning(message, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 
 // node_modules/smol-toml/dist/error.js
 function getLineColFromPtr(string, ptr) {
@@ -20516,6 +20519,13 @@ var combinations_all_lengths = function* (pool) {
     yield* combinations(pool, i);
   }
 };
+var MAX_MATRIX_JOBS = 256;
+var combination_count = 2 ** features.length;
+if (combination_count > MAX_MATRIX_JOBS) {
+  warning(
+    `${features.length} features result in ${combination_count} combinations, but GitHub allows at most ${MAX_MATRIX_JOBS} jobs per matrix.`
+  );
+}
 var feature_combinations = Array.from(combinations_all_lengths(features));
 setOutput("feature-combinations", JSON.stringify(feature_combinations));
 /*! Bundled license information:

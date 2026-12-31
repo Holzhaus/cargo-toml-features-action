@@ -59,6 +59,8 @@ jobs:
 | `features`              | A JSON array for features found in `Cargo.toml`.                   | `["feat-a", "feat-b"]`                               |
 | `feature-combinations`  | A JSON array of all possible feature combinations in `Cargo.toml`. | `[[], ["feat-a"], ["feat-b"], ["feat-a", "feat-b"]]` |
 
+The number of combinations doubles with every feature. GitHub allows at most 256 jobs per matrix, so `feature-combinations` can only be used as a matrix for up to 8 features. The action prints a warning if there are more.
+
 
 ## Development
 
