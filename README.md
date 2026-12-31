@@ -46,9 +46,10 @@ jobs:
 
 ## Inputs
 
-| Name         | Description                | Default      |
-| ------------ | -------------------------- | ------------ |
-| `cargo-toml` | Path of `Cargo.toml` file. | `Cargo.toml` |
+| Name                | Description                                                  | Default      |
+| ------------------- | ------------------------------------------------------------ | ------------ |
+| `cargo-toml`        | Path of `Cargo.toml` file.                                   | `Cargo.toml` |
+| `implicit-features` | Also include the implicit features of optional dependencies. | `false`      |
 
 
 ## Outputs

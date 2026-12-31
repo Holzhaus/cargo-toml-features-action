@@ -48,9 +48,28 @@ try {
   throw new Error(message, { cause: error });
 }
 
-let features = Object.getOwnPropertyNames(cargo_toml.features ?? {}).filter(
-  (feature) => feature != "default",
-);
+// Cargo turns every optional dependency into a feature of the same name, unless
+// a feature refers to it using the `dep:` syntax.
+const implicit_features = (manifest) => {
+  const feature_values = Object.values(manifest.features ?? {}).flat();
+  return [manifest, ...Object.values(manifest.target ?? {})]
+    .flatMap((table) => [table.dependencies, table["build-dependencies"]])
+    .flatMap((dependencies) => Object.entries(dependencies ?? {}))
+    .filter(
+      ([name, spec]) =>
+        spec.optional && !feature_values.includes(`dep:${name}`),
+    )
+    .map(([name]) => name);
+};
+
+let features = [
+  ...new Set([
+    ...Object.getOwnPropertyNames(cargo_toml.features ?? {}),
+    ...(core.getBooleanInput("implicit-features")
+      ? implicit_features(cargo_toml)
+      : []),
+  ]),
+].filter((feature) => feature != "default");
 core.setOutput("features", JSON.stringify(features));
 
 const combinations = function* (pool, r) {

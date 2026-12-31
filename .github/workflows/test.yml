@@ -29,6 +29,16 @@ jobs:
                       features: '["foo","bar","baz"]'
                       feature-combinations: >-
                           [[],["foo"],["bar"],["baz"],["foo","bar"],["foo","baz"],["bar","baz"],["foo","bar","baz"]]
+                    - name: optional dependencies, implicit features off
+                      cargo-toml: tests/optional-dependencies.toml
+                      features: '["foo"]'
+                      feature-combinations: '[[],["foo"]]'
+                    - name: optional dependencies, implicit features on
+                      cargo-toml: tests/optional-dependencies.toml
+                      implicit-features: true
+                      features: '["foo","serde","cc","libc"]'
+                      feature-combinations: >-
+                          [[],["foo"],["serde"],["cc"],["libc"],["foo","serde"],["foo","cc"],["foo","libc"],["serde","cc"],["serde","libc"],["cc","libc"],["foo","serde","cc"],["foo","serde","libc"],["foo","cc","libc"],["serde","cc","libc"],["foo","serde","cc","libc"]]
         steps:
             - name: Check out repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -37,6 +47,7 @@ jobs:
               uses: ./
               with:
                   cargo-toml: ${{ matrix.cargo-toml }}
+                  implicit-features: ${{ matrix.implicit-features || false }}
             - name: Compare outputs
               env:
                   ACTUAL_FEATURES: ${{ steps.action.outputs.features }}
