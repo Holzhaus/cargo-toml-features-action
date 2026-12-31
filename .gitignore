@@ -90,6 +90,8 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+# Dependencies are committed, including their dist folders
+!node_modules/**/dist
 
 # Gatsby files
 .cache/
