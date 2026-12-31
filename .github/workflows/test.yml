@@ -75,3 +75,23 @@ jobs:
               env:
                   OUTCOME: ${{ steps.action.outcome }}
               run: test "$OUTCOME" = failure
+
+    # Single status check for branch protection. It has to run even if other
+    # jobs fail, because GitHub treats a skipped required check as passed.
+    test-results:
+        name: Test results
+        if: ${{ always() }}
+        needs:
+            - outputs
+            - default-input
+            - missing-file
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check that all jobs passed
+              env:
+                  RESULTS: ${{ join(needs.*.result, ' ') }}
+              run: |
+                  echo "Results: $RESULTS"
+                  for result in $RESULTS; do
+                      test "$result" = success
+                  done
