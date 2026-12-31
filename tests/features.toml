@@ -1,0 +1,9 @@
+[package]
+name = "features"
+version = "0.1.0"
+
+[features]
+default = ["foo"]
+foo = []
+bar = []
+baz = ["bar"]
