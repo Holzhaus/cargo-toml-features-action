@@ -18,7 +18,7 @@
 // SPDX-License-Identifier: MIT
 
 const core = require("@actions/core");
-const toml = require("toml");
+const toml = require("smol-toml");
 const fs = require("node:fs");
 
 let cargo_toml_path;

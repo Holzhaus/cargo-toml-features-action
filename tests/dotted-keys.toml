@@ -1,0 +1,9 @@
+[package]
+name = "dotted-keys"
+version.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[features]
+foo = []
