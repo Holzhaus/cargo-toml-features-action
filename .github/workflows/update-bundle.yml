@@ -1,0 +1,91 @@
+---
+name: Update bundle
+# Renovate updates dependencies, but cannot rebuild the bundle. There is no path
+# filter, because a rebased branch might not contain a new change to the
+# dependencies, although its bundle has to be rebuilt.
+on:
+    push:
+        branches:
+            - renovate/**
+concurrency:
+    group: update-bundle-${{ github.ref }}
+    cancel-in-progress: true
+permissions:
+    contents: read
+
+jobs:
+    # Runs code from the updated dependencies, so it must not have access to the
+    # token that is used to push the bundle.
+    build:
+        name: Build bundle
+        runs-on: ubuntu-latest
+        outputs:
+            changed: ${{ steps.compare.outputs.changed }}
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+            - name: Set up Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: 24
+            - name: Install dependencies
+              run: npm ci
+            - name: Build bundle
+              run: npm run build
+            - name: Compare with committed bundle
+              id: compare
+              run: |
+                  git add --all dist
+                  if git diff --cached --quiet -- dist; then
+                      echo "changed=false" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "changed=true" >> "$GITHUB_OUTPUT"
+                  fi
+            - name: Upload bundle
+              if: ${{ steps.compare.outputs.changed == 'true' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: dist
+                  path: dist
+                  if-no-files-found: error
+                  retention-days: 1
+
+    commit:
+        name: Commit bundle
+        needs: build
+        if: ${{ needs.build.outputs.changed == 'true' }}
+        runs-on: ubuntu-latest
+        steps:
+            # Commits pushed using the default token do not trigger CI.
+            - name: Create app token
+              id: app-token
+              uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+              with:
+                  client-id: ${{ vars.APP_CLIENT_ID }}
+                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
+                  permission-contents: write
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.sha }}
+                  token: ${{ steps.app-token.outputs.token }}
+            - name: Remove old bundle
+              run: rm -r dist
+            - name: Download bundle
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: dist
+                  path: dist
+            # The push is rejected if the branch was updated in the meantime. The
+            # bundle is outdated in that case and another run rebuilds it.
+            - name: Commit and push bundle
+              env:
+                  BRANCH: ${{ github.ref }}
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add --all dist
+                  git commit --message "build: Update bundle"
+                  git push origin "HEAD:$BRANCH"
