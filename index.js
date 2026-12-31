@@ -27,7 +27,7 @@ try {
 } catch (error) {
   let message = `Failed get input 'cargo-toml': ${error.message}`;
   core.setFailed(message);
-  throw new Error(message);
+  throw new Error(message, { cause: error });
 }
 
 let cargo_toml_content;
@@ -36,7 +36,7 @@ try {
 } catch (error) {
   let message = `Failed to open file '${cargo_toml_path}': ${error.message}`;
   core.setFailed(message);
-  throw new Error(message);
+  throw new Error(message, { cause: error });
 }
 
 let cargo_toml;
@@ -45,7 +45,7 @@ try {
 } catch (error) {
   let message = `Failed to parse '${cargo_toml_path}', line ${error.line}, column ${error.column}: ${error.message}`;
   core.setFailed(message);
-  throw new Error(message);
+  throw new Error(message, { cause: error });
 }
 
 let features = Object.getOwnPropertyNames(cargo_toml.features ?? {}).filter(
