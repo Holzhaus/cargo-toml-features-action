@@ -16,6 +16,10 @@ jobs:
             fail-fast: false
             matrix:
                 include:
+                    - name: dotted keys
+                      cargo-toml: tests/dotted-keys.toml
+                      features: '["foo"]'
+                      feature-combinations: '[[],["foo"]]'
                     - name: no features
                       cargo-toml: tests/no-features.toml
                       features: '[]'
